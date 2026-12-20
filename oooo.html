@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatGPT e IA intermediarias, con gestos</title>
+<meta name="claude:search" content="Presentación de 13 diapositivas sobre ChatGPT y las IA intermediarias que se controla con señas de la mano frente a la cámara. Deslizas la palma abierta para avanzar o retroceder. Incluye teclado y botones de respaldo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&family=DM+Sans:wght@400;600&display=swap">
+<style>
+/* Plan: escenario 1920x1080 escalado; tinta #14213D, papel #F4F6FA, azul #3B5BDB, ámbar #FFC247. */
+:root{--ink:#14213D;--paper:#F4F6FA;--paper2:#E6EBF5;--blue:#3B5BDB;--amber:#FFC247;--mute:#4A5568;--hd:'Rubik',Arial,sans-serif;--tx:'DM Sans',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0B1226;overflow:hidden;font-family:var(--tx)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;transform:translate(-50%,-50%) scale(.5);overflow:hidden;background:var(--paper)}
+.slide{position:absolute;inset:0;padding:128px 128px 160px;background:var(--paper);color:var(--ink);font-size:32px;line-height:1.4;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.slide.on{opacity:1;visibility:visible}
+.slide.bg2{background:var(--paper2)}
+.slide.dk{background:var(--ink);color:var(--paper)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--hd);line-height:1.1}
+h1{font-size:112px;font-weight:700}
+h2{font-size:72px;font-weight:600;margin-bottom:48px}
+h3{font-size:32px;font-weight:600;margin-bottom:10px}
+.eye{font-size:24px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:20px}
+.dk .eye{color:var(--amber)}
+.lead{font-size:32px;color:var(--mute);max-width:1500px;margin-bottom:48px}
+.dk .lead{color:#C9D3E8}
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;line-height:1.2;color:var(--mute)}
+.dk .foot{color:#AEBBD6}
+.pin{position:absolute}
+.g2,.g3,.g4{display:grid;gap:32px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border-radius:24px;padding:36px 40px;border-top:8px solid var(--blue)}
+.card.a{border-top-color:var(--amber)}.card.m{border-top-color:var(--ink)}
+.card .t{font-size:24px;color:var(--mute);line-height:1.4}
+.dk .card{background:#1F2F57;color:var(--paper)}
+.dk .card .t{color:#C9D3E8}
+.card.k{background:var(--ink);color:var(--paper);border-top-color:var(--amber)}
+.card.k .t{color:#C9D3E8}
+.num{font-family:var(--hd);font-size:112px;font-weight:700;line-height:1;color:var(--blue);margin-bottom:12px}
+.num.s{font-size:72px;margin-bottom:16px}
+.stepn{font-family:var(--hd);font-size:44px;font-weight:700;color:var(--blue);line-height:1;margin-bottom:10px}
+table{border-collapse:collapse;width:100%}
+th{background:var(--ink);color:var(--paper);text-align:left;padding:16px 28px;font-size:24px;font-weight:600}
+td{background:#fff;padding:16px 28px;font-size:24px;color:var(--mute)}
+td.k{font-family:var(--hd);font-size:32px;font-weight:600;color:var(--ink);width:300px}
+.big{font-family:var(--hd);font-size:44px;font-weight:600;line-height:1.2;margin-top:40px}
+.flow{display:flex;align-items:center;gap:24px}
+.node{flex:1;background:#fff;color:var(--ink);border-radius:24px;padding:32px;border-top:8px solid var(--blue)}
+.node.a{border-top-color:var(--amber)}
+.node .t{font-size:24px;color:var(--mute)}
+.arr{width:56px;height:28px;flex:none;background:var(--amber);clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+.callout{background:var(--amber);color:var(--ink);border-radius:24px;padding:28px 40px;font-size:32px;font-weight:600;margin-top:48px}
+.dot{position:absolute;border-radius:50%}
+@keyframes rise{from{opacity:0;transform:translateY(44px)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.84)}}
+.slide.on .rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*100ms)}
+.slide.on .fadein{animation:fadein .8s ease both;animation-delay:calc(var(--i,0)*100ms)}
+.slide.on .pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*100ms)}
+
+/* Interfaz fuera del escenario */
+#bar{position:fixed;left:16px;bottom:16px;display:flex;gap:8px;align-items:center;z-index:5;transition:opacity .4s}
+#bar.hide{opacity:0;pointer-events:none}
+button{font:600 15px var(--tx);color:#F4F6FA;background:#1F2F57;border:1px solid #3A4C7C;border-radius:10px;padding:10px 14px;cursor:pointer}
+button:hover{background:#2A3D6E}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button.act{background:var(--blue);border-color:var(--blue)}
+#count{font:600 15px var(--tx);color:#AEBBD6;margin:0 6px;min-width:56px;text-align:center}
+#cam{position:fixed;right:16px;bottom:16px;width:240px;z-index:5;border-radius:14px;overflow:hidden;background:#000;border:2px solid #3A4C7C;display:none}
+#cam.show{display:block}
+#cam .v{position:relative;transform:scaleX(-1);aspect-ratio:4/3}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pill{position:fixed;right:16px;bottom:196px;z-index:5;font:600 15px var(--tx);color:var(--ink);background:var(--amber);border-radius:999px;padding:8px 16px;display:none;max-width:320px}
+#pill.show{display:block}
+#msg{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:6;max-width:640px;background:#fff;color:var(--ink);border-radius:12px;padding:14px 20px;font:600 16px/1.4 var(--tx);display:none}
+#msg.show{display:block}
+#flash{position:fixed;top:50%;font:700 140px var(--hd);color:var(--amber);z-index:4;opacity:0;pointer-events:none;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+#flash.go{animation:fl .8s ease-out}
+@keyframes fl{0%{opacity:0;transform:translateY(-50%) scale(.7)}25%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide on" id="s1">
+<p class="pin eye fadein" style="left:128px;top:250px">Comparación de IA</p>
+<h1 class="pin rise" style="left:128px;top:310px;width:1000px;--i:1">ChatGPT, el gran rival</h1>
+<p class="pin lead rise" style="left:128px;top:660px;width:900px;--i:3">Cómo es, qué hace bien y cómo distinguir una IA propia de una intermediaria.</p>
+<div class="dot pop" style="left:1180px;top:250px;width:380px;height:380px;background:var(--blue);--i:2"></div>
+<div class="dot pop" style="left:1380px;top:450px;width:380px;height:380px;background:var(--amber);--i:4"></div>
+<p class="foot fadein" style="--i:6">Datos al 19 de diciembre de 2026. Las cifras y los nombres de los modelos cambian rápido.</p>
+</section>
+
+<section class="slide" id="s2">
+<p class="eye fadein">ChatGPT hoy</p>
+<h2 class="rise" style="--i:1;margin-bottom:24px">Qué es ChatGPT</h2>
+<p class="lead rise" style="--i:2;margin-bottom:56px">El asistente de IA de OpenAI. Salió el 30 de noviembre de 2022 y hoy es el más usado del mundo.</p>
+<div class="g3">
+<div class="card rise" style="--i:3"><p class="num">1.200</p><h3>Millones por semana</h3><p class="t">Usuarios activos cada semana, según OpenAI en diciembre de 2026.</p></div>
+<div class="card a rise" style="--i:4"><p class="num" style="color:var(--ink)">100+</p><h3>Millones que pagan</h3><p class="t">Suscriptores de pago. En febrero de 2026 eran 50 millones.</p></div>
+<div class="card m rise" style="--i:5"><p class="num" style="color:var(--ink)">2022</p><h3>Cuatro años de historia</h3><p class="t">Pasó de 1 millón de usuarios en cinco días a más de mil millones.</p></div>
+</div>
+<p class="foot fadein" style="--i:7">Fuente: cifras de OpenAI del 2 de diciembre de 2026, reportadas por TechCrunch.</p>
+</section>
+
+<section class="slide bg2" id="s3">
+<p class="eye fadein">Lo que hay detrás</p>
+<h2 class="rise" style="--i:1;margin-bottom:24px">La familia GPT</h2>
+<p class="lead rise" style="--i:2;margin-bottom:56px">ChatGPT funciona con modelos propios de OpenAI. El más reciente es GPT-6.3 Astra, del 11 de diciembre de 2026.</p>
+<div class="g3">
+<div class="card rise" style="--i:3"><h3>Entiende audio y video</h3><p class="t">Lo hace de forma nativa, sin transcribir primero el audio para entenderlo.</p></div>
+<div class="card a rise" style="--i:4"><h3>Trabaja por horas</h3><p class="t">En modo persistente puede avanzar solo durante horas, y a veces más de un día.</p></div>
+<div class="card m rise" style="--i:5"><h3>Código, diseño y análisis</h3><p class="t">Son las tres áreas donde OpenAI dice que mejoró este modelo.</p></div>
+</div>
+<p class="foot fadein" style="--i:7">Acceso por etapas en Plus, Pro, Business, Enterprise y Edu. Fuente: notas de versión de OpenAI y Digital Trends.</p>
+</section>
+
+<section class="slide" id="s4">
+<p class="eye fadein">Qué ofrece hoy</p>
+<h2 class="rise" style="--i:1">Más que un chat</h2>
+<div class="g3">
+<div class="card rise" style="--i:2"><h3>Chat</h3><p class="t">Preguntas, búsqueda en la web y archivos. Es la puerta de entrada.</p></div>
+<div class="card a rise" style="--i:3"><h3>ChatGPT Work</h3><p class="t">Agente que crea documentos, hojas, presentaciones y sitios con tus apps. Desde julio de 2026.</p></div>
+<div class="card m rise" style="--i:4"><h3>Codex</h3><p class="t">Agente de programación. Ya vive dentro de la app de escritorio de ChatGPT.</p></div>
+<div class="card m rise" style="--i:5"><h3>Dots</h3><p class="t">Asistente siempre activo que sigue trabajando entre chats. Llegó a Plus el 2 de diciembre.</p></div>
+<div class="card rise" style="--i:6"><h3>Imágenes</h3><p class="t">ChatGPT Images 2.6, de noviembre: más rápido y conserva los detalles al editar.</p></div>
+<div class="card a rise" style="--i:7"><h3>Voz</h3><p class="t">Conversación por voz con GPT-Live, el modelo de voz que OpenAI presentó en julio.</p></div>
+</div>
+<p class="foot fadein" style="--i:9">Fuente: notas de versión de ChatGPT, OpenAI y TechCrunch.</p>
+</section>
+
+<section class="slide bg2" id="s5">
+<p class="eye fadein">Cuánto cuesta</p>
+<h2 class="rise" style="--i:1">Los planes de ChatGPT</h2>
+<div class="g4">
+<div class="card rise" style="--i:2"><p class="num s">$0</p><h3>Free</h3><p class="t">Chats de texto con GPT-6 y límites en archivos e imágenes. Con anuncios.</p></div>
+<div class="card a rise" style="--i:3"><p class="num s" style="color:var(--ink)">$8</p><h3>Go</h3><p class="t">Más uso que Free al mes. También con anuncios.</p></div>
+<div class="card m rise" style="--i:4"><p class="num s">$20</p><h3>Plus</h3><p class="t">Sin anuncios. Incluye un Dots y más uso de Work y Codex.</p></div>
+<div class="card rise" style="--i:5"><p class="num s">$100+</p><h3>Pro</h3><p class="t">Desde $100 al mes. Hay niveles de $200 y $500 con mucho más uso.</p></div>
+</div>
+<p class="lead rise" style="--i:7;margin-top:56px">Los planes Plus, Pro, Business y Enterprise no llevan anuncios. Go y Free sí.</p>
+<p class="foot fadein" style="--i:9">Precios mensuales en dólares de Estados Unidos; cambian por país y con el tiempo. Fuente: chatgpt.com/pricing y OpenAI.</p>
+</section>
+
+<section class="slide" id="s6">
+<p class="eye fadein">Dónde destaca</p>
+<h2 class="rise" style="--i:1">Lo que hace muy bien</h2>
+<div class="g2">
+<div class="card rise" style="--i:2"><h3>Es el que todos conocen</h3><p class="t">Más de 1.200 millones de usuarios semanales: casi todo el mundo ya sabe cómo empezar con él.</p></div>
+<div class="card a rise" style="--i:3"><h3>Se conecta a miles de apps</h3><p class="t">Dots y Work usan plugins para trabajar con los servicios que ya usas.</p></div>
+<div class="card m rise" style="--i:4"><h3>Imagen, voz, audio y video</h3><p class="t">Todo en el mismo lugar, con modelos propios para generar imágenes y para conversar por voz.</p></div>
+<div class="card rise" style="--i:5"><h3>Tareas largas sin que mires</h3><p class="t">Sus agentes pueden seguir un trabajo durante horas y avisarte cuando terminan.</p></div>
+</div>
+<p class="foot fadein" style="--i:7">Son fortalezas según lo que reportan OpenAI y la prensa. No prueban que sea mejor que otra IA en tu tarea.</p>
+</section>
+
+<section class="slide dk" id="s7">
+<p class="eye fadein">Un año de ajustes</p>
+<h2 class="rise" style="--i:1;margin-bottom:24px">OpenAI recorta proyectos</h2>
+<p class="lead rise" style="--i:2">Después de abrir muchos frentes, concentra sus recursos en ChatGPT, Work y Codex.</p>
+<div class="g2">
+<div class="card rise" style="--i:3"><h3>Atlas</h3><p class="t">El navegador de OpenAI dejó de funcionar el 9 de agosto de 2026.</p></div>
+<div class="card a rise" style="--i:4"><h3>Sora</h3><p class="t">La app de video y su acuerdo con Disney se están cerrando.</p></div>
+<div class="card rise" style="--i:5"><h3>Codex</h3><p class="t">Se unió a la app de ChatGPT. La app anterior ahora se llama ChatGPT Classic.</p></div>
+<div class="card a rise" style="--i:6"><h3>Anuncios</h3><p class="t">Free y Go los llevan. En agosto ya sumaban 1.000 millones de dólares al año.</p></div>
+</div>
+<p class="foot fadein" style="--i:8">Fuente: eWeek, The New Stack, Xataka y OpenAI.</p>
+</section>
+
+<section class="slide bg2" id="s8">
+<p class="eye fadein">Cómo se compara</p>
+<h2 class="rise" style="--i:1;margin-bottom:24px">ChatGPT y Claude</h2>
+<p class="lead rise" style="--i:2;margin-bottom:32px">Esta comparación la escribió Claude, que tiene un conflicto de interés. Solo incluye lo comprobable.</p>
+<table class="rise" style="--i:3">
+<tr><th></th><th>ChatGPT</th><th>Claude</th></tr>
+<tr><td class="k">Quién lo hace</td><td>OpenAI</td><td>Anthropic</td></tr>
+<tr><td class="k">Modelos</td><td>Familia GPT; la más nueva es GPT-6.3 Astra</td><td>Haiku, Sonnet, Opus y Fable (versiones 5.x)</td></tr>
+<tr><td class="k">Programación</td><td>Codex, dentro de la app de ChatGPT</td><td>Claude Code, en terminal, IDE, escritorio y web</td></tr>
+<tr><td class="k">Trabajo largo</td><td>ChatGPT Work y Dots</td><td>Skills, conectores y plugins</td></tr>
+<tr><td class="k">Imágenes</td><td>Crea y edita imágenes (Images 2.6)</td><td>No genera imágenes; hace diagramas con código</td></tr>
+</table>
+<p class="big rise" style="--i:6">Cuál conviene depende de la tarea: pruébalos con un trabajo tuyo.</p>
+</section>
+
+<section class="slide dk" id="s9">
+<p class="eye fadein">Las IA que dependen de otra</p>
+<h2 class="rise" style="--i:1;margin-bottom:24px">Qué es una IA intermediaria</h2>
+<p class="lead rise" style="--i:2;margin-bottom:56px">Es una app que no entrena su propio modelo: le manda tu pregunta a otro, como GPT, Claude o Gemini, y te muestra la respuesta.</p>
+<div class="flow">
+<div class="node rise" style="--i:3"><h3>Tú</h3><p class="t">Escribes la pregunta en la app.</p></div>
+<div class="arr fadein" style="--i:4"></div>
+<div class="node rise" style="--i:5"><h3>La app</h3><p class="t">Pone la pantalla, el nombre y el precio.</p></div>
+<div class="arr fadein" style="--i:6"></div>
+<div class="node a rise" style="--i:7"><h3>Un modelo de otra empresa</h3><p class="t">Aquí ocurre el pensamiento de verdad.</p></div>
+<div class="arr fadein" style="--i:8"></div>
+<div class="node rise" style="--i:9"><h3>La respuesta</h3><p class="t">Vuelve a ti con la marca de la app.</p></div>
+</div>
+<p class="callout rise" style="--i:11">En inglés se llaman «AI wrappers»: envoltorios de un modelo ajeno.</p>
+<p class="foot fadein" style="--i:12">Fuentes: CRV y Rework (definición habitual en la industria).</p>
+</section>
+
+<section class="slide" id="s10">
+<p class="eye fadein">El caso típico</p>
+<h2 class="rise" style="--i:1;margin-bottom:24px">Una app que solo le pregunta a otra IA</h2>
+<p class="lead rise" style="--i:2;margin-bottom:56px">Si una app envía tu pregunta a Gemini y te devuelve lo que responde, no es una IA independiente. Es otra puerta a la misma IA.</p>
+<div class="g2">
+<div class="card rise" style="--i:3"><h3>Intermediaria que aporta</h3><p class="t">Añade algo real: tus datos, un flujo de trabajo o una herramienta. La industria cita como ejemplos a Cursor para programar y GitHub Copilot.</p></div>
+<div class="card a rise" style="--i:4"><h3>Intermediaria que solo cambia el nombre</h3><p class="t">Pone una marca y una suscripción delante del mismo modelo, sin aportar más. Quizá pagas por algo que tienes gratis.</p></div>
+</div>
+<p class="foot fadein" style="--i:6">Ser intermediaria no es malo por sí mismo. Importa qué aporta y si lo dice con claridad. Fuente: Pragmatic Coders y CRV.</p>
+</section>
+
+<section class="slide bg2" id="s11">
+<p class="eye fadein">Cómo reconocerlas</p>
+<h2 class="rise" style="--i:1">Cinco señales de una intermediaria</h2>
+<div class="g3">
+<div class="card rise" style="--i:2"><p class="stepn">1</p><h3>Mira quién la hace</h3><p class="t">Si no hay un laboratorio con modelos propios detrás, probablemente usa uno ajeno.</p></div>
+<div class="card a rise" style="--i:3"><p class="stepn">2</p><h3>Busca el «powered by»</h3><p class="t">Muchas dicen qué modelo usan en su ayuda o en los términos de uso.</p></div>
+<div class="card m rise" style="--i:4"><p class="stepn">3</p><h3>Lee la privacidad</h3><p class="t">Tus mensajes pueden pasar por una tercera empresa, y suele constar ahí.</p></div>
+<div class="card rise" style="--i:5"><p class="stepn">4</p><h3>Compara el precio</h3><p class="t">¿Pagas por algo que el modelo original da gratis o más barato?</p></div>
+<div class="card a rise" style="--i:6"><p class="stepn">5</p><h3>Pregúntale qué modelo es</h3><p class="t">Es una pista, no una prueba: una IA puede responder mal sobre sí misma.</p></div>
+<div class="card k rise" style="--i:7"><h3>Con modelos propios</h3><p class="t">OpenAI, Anthropic y Google (Gemini) son ejemplos de laboratorios que entrenan los suyos.</p></div>
+</div>
+</section>
+
+<section class="slide dk" id="s12">
+<p class="eye fadein">Lo que acabas de ver</p>
+<h2 class="rise" style="--i:1;margin-bottom:24px">Todo esto lo hizo una IA</h2>
+<p class="lead rise" style="--i:2;margin-bottom:56px">Las diapositivas y esta página que reconoce tu mano salieron de una conversación. Así funciona por dentro.</p>
+<div class="g3">
+<div class="card rise" style="--i:3"><p class="stepn">1</p><h3>Una persona pide</h3><p class="t">Dijo qué quería: una presentación y poder cambiar de diapositiva con señas.</p></div>
+<div class="card a rise" style="--i:4"><p class="stepn">2</p><h3>La IA busca y escribe</h3><p class="t">Consultó datos actuales en la web y escribió el texto y el código de la página.</p></div>
+<div class="card m rise" style="--i:5"><p class="stepn">3</p><h3>Otro modelo ve la mano</h3><p class="t">La cámara usa un modelo de visión que corre en tu navegador y ubica 21 puntos de tu mano.</p></div>
+</div>
+<p class="foot fadein" style="--i:7">La persona decide qué pedir, revisa y corrige. La IA no actúa sola.</p>
+</section>
+
+<section class="slide dk" id="s13">
+<p class="pin eye fadein" style="left:128px;top:230px">Para cerrar</p>
+<h1 class="pin rise" style="left:128px;top:290px;width:1150px;--i:1">Elige por la tarea, no por la marca</h1>
+<p class="pin lead rise" style="left:128px;top:720px;width:1050px;--i:3">Prueba ChatGPT y a Claude con el mismo trabajo real, y fíjate quién hay detrás de cada app.</p>
+<div class="dot pop" style="left:1380px;top:280px;width:300px;height:300px;background:var(--blue);--i:2"></div>
+<div class="dot pop" style="left:1530px;top:430px;width:300px;height:300px;background:var(--amber);--i:4"></div>
+<p class="foot fadein" style="--i:6">ChatGPT es una marca de OpenAI y Claude lo es de Anthropic. Esta presentación no usa sus logos.</p>
+</section>
+
+</div>
+
+<div id="msg" role="status"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="pill" role="status">Gestos apagados</div>
+<div id="cam"><div class="v"><video id="video" playsinline muted></video><canvas id="draw" width="640" height="480"></canvas></div></div>
+
+<div id="bar">
+<button id="prev" aria-label="Diapositiva anterior">&#9664;</button>
+<span id="count">1 / 13</span>
+<button id="next" aria-label="Diapositiva siguiente">&#9654;</button>
+<button id="gest">Activar gestos</button>
+<button id="preview" title="Tecla C">Ocultar cámara</button>
+<button id="inv" title="Tecla I">Invertir dirección</button>
+<button id="full" title="Tecla F">Pantalla completa</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var cur=0, invert=false, gesturesOn=false, previewOn=true;
+  var el=function(id){return document.getElementById(id)};
+
+  function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+  addEventListener('resize',fit);fit();
+
+  function go(n){
+    n=Math.max(0,Math.min(slides.length-1,n));
+    if(n===cur)return false;
+    slides[cur].classList.remove('on');cur=n;slides[cur].classList.add('on');
+    el('count').textContent=(cur+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+    return true;
+  }
+  var h=parseInt((location.hash||'').slice(1),10);
+  if(h>1&&h<=slides.length){slides[0].classList.remove('on');cur=h-1;slides[cur].classList.add('on');el('count').textContent=h+' / '+slides.length}
+
+  el('prev').onclick=function(){go(cur-1)};
+  el('next').onclick=function(){go(cur+1)};
+  addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+    else if(e.key==='Home')go(0);
+    else if(e.key==='End')go(slides.length-1);
+    else if(e.key==='f'||e.key==='F')toggleFull();
+    else if(e.key==='g'||e.key==='G')el('gest').click();
+    else if(e.key==='c'||e.key==='C')el('preview').click();
+    else if(e.key==='i'||e.key==='I')el('inv').click();
+  });
+  function toggleFull(){
+    try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}
+  }
+  el('full').onclick=toggleFull;
+
+  var bar=el('bar'),hideT;
+  function showBar(){bar.classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){bar.classList.add('hide')},3500)}
+  addEventListener('mousemove',showBar);showBar();
+
+  var msgT;
+  function say(t){var m=el('msg');m.textContent=t;m.classList.add('show');clearTimeout(msgT);msgT=setTimeout(function(){m.classList.remove('show')},7000)}
+  function pill(t){var p=el('pill');p.textContent=t;p.classList.toggle('show',!!t)}
+  function flash(sym,next){
+    var f=el('flash');f.textContent=sym;f.style.left=next?'auto':'60px';f.style.right=next?'60px':'auto';
+    f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  }
+
+  /* ---- Gestos ---- */
+  var video=el('video'),canvas=el('draw'),ctx=canvas.getContext('2d');
+  var hands=null,stream=null,running=false,busy=false;
+  var hist=[],cooldownUntil=0,lastPill='';
+  var CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  var TIPS=[8,12,16,20],PIPS=[6,10,14,18];
+  function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+  function openPalm(lm){
+    var n=0;
+    for(var i=0;i<4;i++){if(dist(lm[0],lm[TIPS[i]])>dist(lm[0],lm[PIPS[i]])*1.15)n++}
+    return n>=4;
+  }
+  function draw(lm){
+    ctx.clearRect(0,0,640,480);
+    if(!lm)return;
+    ctx.lineWidth=3;ctx.strokeStyle='#FFC247';
+    CONN.forEach(function(c){ctx.beginPath();ctx.moveTo(lm[c[0]].x*640,lm[c[0]].y*480);ctx.lineTo(lm[c[1]].x*640,lm[c[1]].y*480);ctx.stroke()});
+    ctx.fillStyle='#3B5BDB';
+    lm.forEach(function(p){ctx.beginPath();ctx.arc(p.x*640,p.y*480,5,0,6.3);ctx.fill()});
+  }
+  function onResults(r){
+    var lm=r.multiHandLandmarks&&r.multiHandLandmarks[0];
+    draw(lm);
+    var now=performance.now();
+    if(!lm){hist=[];setPill('Buscando tu mano…');return}
+    if(!openPalm(lm)){hist=[];setPill('Abre la palma para deslizar');return}
+    setPill(now<cooldownUntil?'Listo en un momento…':'Palma abierta: desliza');
+    hist.push({t:now,x:lm[9].x});
+    while(hist.length&&now-hist[0].t>500)hist.shift();
+    if(now<cooldownUntil||hist.length<4)return;
+    var dx=hist[hist.length-1].x-hist[0].x;
+    if(Math.abs(dx)>0.22){
+      /* x crudo de la cámara crece cuando la mano va hacia TU izquierda. Izquierda = siguiente. */
+      var next=(dx>0)!==invert;
+      var moved=go(cur+(next?1:-1));
+      flash(next?'\u2192':'\u2190',next);
+      setPill(moved?(next?'Siguiente':'Anterior'):(next?'Última diapositiva':'Primera diapositiva'));
+      cooldownUntil=now+1100;hist=[];
+    }
+  }
+  function setPill(t){if(t!==lastPill){lastPill=t;pill(t)}}
+
+  async function tick(){
+    if(!running)return;
+    if(!busy&&video.readyState>=2){busy=true;try{await hands.send({image:video})}catch(e){}busy=false}
+    requestAnimationFrame(tick);
+  }
+  async function start(){
+    if(!window.Hands){say('No se cargó el modelo de manos. Revisa tu conexión a internet y recarga la página.');return}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('Este navegador no permite usar la cámara aquí. Abre la página en Chrome o Edge.');return}
+    el('gest').textContent='Iniciando…';
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
+    }catch(e){
+      el('gest').textContent='Activar gestos';
+      say(e&&e.name==='NotAllowedError'?'No diste permiso a la cámara. Permítela en el candado de la barra de direcciones y vuelve a intentarlo.':'No se pudo abrir la cámara. Cierra otras apps que la usen e inténtalo de nuevo.');
+      return;
+    }
+    video.srcObject=stream;await video.play();
+    if(!hands){
+      hands=new Hands({locateFile:function(f){return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+f}});
+      hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});
+      hands.onResults(onResults);
+    }
+    gesturesOn=true;running=true;hist=[];
+    el('cam').classList.add('show');previewOn=true;el('preview').textContent='Ocultar cámara';
+    el('gest').textContent='Apagar gestos';el('gest').classList.add('act');
+    setPill('Cargando el modelo…');
+    tick();
+  }
+  function stop(){
+    running=false;gesturesOn=false;
+    if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+    video.srcObject=null;ctx.clearRect(0,0,640,480);
+    el('cam').classList.remove('show');pill('');lastPill='';
+    el('gest').textContent='Activar gestos';el('gest').classList.remove('act');
+  }
+  el('gest').onclick=function(){gesturesOn?stop():start()};
+  el('preview').onclick=function(){
+    if(!gesturesOn)return;
+    previewOn=!previewOn;el('cam').classList.toggle('show',previewOn);
+    el('preview').textContent=previewOn?'Ocultar cámara':'Mostrar cámara';
+  };
+  el('inv').onclick=function(){invert=!invert;say(invert?'Dirección invertida: izquierda retrocede, derecha avanza.':'Dirección normal: desliza a tu izquierda para avanzar.')};
+})();
+</script>
+</body>
+</html>
